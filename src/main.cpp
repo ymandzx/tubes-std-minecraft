@@ -40,7 +40,7 @@ int main() {
     int choice = -1;
     while (choice != 0) {
         std::cout << "\n========================================\n";
-        std::cout << "   MINECRAFT CONSOLE SIMULATOR (C++ DS)   \n";
+        std::cout << "                MINECRAFT   \n";
         std::cout << "========================================\n";
         std::cout << "1. Lihat Inventory / Stok Item\n";
         std::cout << "2. Tambah Raw Material ke Stok\n";
