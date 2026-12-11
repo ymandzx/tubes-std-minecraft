@@ -3,3 +3,7 @@ minecraft_sim.exe
 *.out
 .DS_Store
 Thumbs.dbtubes-std-minecraft/ 
+
+*.exe
+*.cbp
+tubes-std-minecraft/
