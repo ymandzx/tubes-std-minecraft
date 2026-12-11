@@ -75,7 +75,7 @@ bool canCraftRecipe(RecipeNode* target, StockNode* stockHead, std::string& reaso
         return false;
     }
     if (target->parent == nullptr) {
-        reason = "Item dasar tidak memerlukan bahan induk.";
+        reason = "Item dasar (root) tidak dapat di-craft melalui resep turunan.";
         return false;
     }
 
@@ -99,7 +99,8 @@ bool executeCraft(RecipeNode* root, int recipeId, StockNode*& stockHead) {
         return false;
     }
 
-    addOrUpdateStock(stockHead, target->parent->outputItemId, target->parent->outputName, "Material", -target->requiredParentQty);
+    std::string parentCategory = (target->parent->outputItemId == 101) ? "Raw" : "Material";
+    addOrUpdateStock(stockHead, target->parent->outputItemId, target->parent->outputName, parentCategory, -target->requiredParentQty);
 
     std::string category = (target->outputName.find("Pickaxe") != std::string::npos || target->outputName.find("Sword") != std::string::npos)
                                ? "Tool"
@@ -118,8 +119,13 @@ bool executeCraft(RecipeNode* root, int recipeId, StockNode*& stockHead) {
 
 void freeRecipeTree(RecipeNode*& node) {
     if (node == nullptr) return;
-    freeRecipeTree(node->firstChild);
-    freeRecipeTree(node->nextSibling);
+
+    RecipeNode* first = node->firstChild;
+    RecipeNode* sibling = node->nextSibling;
+
+    freeRecipeTree(first);
+    freeRecipeTree(sibling);
+
     delete node;
     node = nullptr;
 }
