@@ -4,21 +4,23 @@
 #include "types.h"
 #include <string>
 
-struct SmeltQueue {
-    SmeltJob* front;
-    SmeltJob* rear;
+using namespace std;
+
+typedef struct SmeltQueue {
+    adrSmelt front;
+    adrSmelt rear;
     int nextJobId;
-};
+} SmeltQueue;
 
 void initSmeltQueue(SmeltQueue& q);
 bool isQueueEmpty(const SmeltQueue& q);
-bool enqueueSmeltJob(SmeltQueue& q, StockNode*& stockHead, int inputItemId, const std::string& inputName, int outputItemId, const std::string& outputName, int totalTicks);
-bool dequeueSmeltJob(SmeltQueue& q, SmeltJob& removedJob);
+void enqueueSmeltJob(SmeltQueue& q, adrStock& stockHead, int inputItemId, const string& inputName, int outputItemId, const string& outputName, int totalTicks);
+void dequeueSmeltJob(SmeltQueue& q, SmeltJob& removedJob, bool& success);
 void displaySmeltQueue(const SmeltQueue& q);
 
 // 2 Subprogram tambahan di luar operasi primitif untuk mekanik Furnace Queue
 void advanceSmeltingTicks(SmeltQueue& q, int ticks);
-int collectFinishedSmelt(SmeltQueue& q, StockNode*& stockHead);
+void collectFinishedSmelt(SmeltQueue& q, adrStock& stockHead);
 
 void freeSmeltQueue(SmeltQueue& q);
 

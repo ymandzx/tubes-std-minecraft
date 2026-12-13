@@ -2,7 +2,9 @@
 #include "stock.h"
 #include <iostream>
 
-RecipeNode* createRecipeNode(int recipeId, int outputItemId, const std::string& outputName, int outputQty, int requiredParentQty, bool unlocked) {
+using namespace std;
+
+adrRecipe createRecipeNode(int recipeId, int outputItemId, const string& outputName, int outputQty, int requiredParentQty, bool unlocked) {
     return new RecipeNode{
         recipeId,
         outputItemId,
@@ -16,7 +18,7 @@ RecipeNode* createRecipeNode(int recipeId, int outputItemId, const std::string& 
     };
 }
 
-void addChildRecipe(RecipeNode* parent, RecipeNode* child) {
+void addChildRecipe(adrRecipe parent, adrRecipe child) {
     if (parent == nullptr || child == nullptr) return;
     child->parent = parent;
 
@@ -25,103 +27,108 @@ void addChildRecipe(RecipeNode* parent, RecipeNode* child) {
         return;
     }
 
-    RecipeNode* sibling = parent->firstChild;
+    adrRecipe sibling = parent->firstChild;
     while (sibling->nextSibling != nullptr) {
         sibling = sibling->nextSibling;
     }
     sibling->nextSibling = child;
 }
 
-RecipeNode* searchRecipeById(RecipeNode* root, int recipeId) {
+adrRecipe searchRecipeById(adrRecipe root, int recipeId) {
     if (root == nullptr) return nullptr;
     if (root->recipeId == recipeId) return root;
 
-    RecipeNode* foundChild = searchRecipeById(root->firstChild, recipeId);
+    adrRecipe foundChild = searchRecipeById(root->firstChild, recipeId);
     if (foundChild != nullptr) return foundChild;
 
     return searchRecipeById(root->nextSibling, recipeId);
 }
 
-void displayRecipeTree(RecipeNode* node, int depth) {
+void displayRecipeTree(adrRecipe node, int depth) {
     if (node == nullptr) return;
 
     for (int i = 0; i < depth; ++i) {
-        std::cout << "   ";
+        cout << "   ";
     }
-    std::cout << (depth > 0 ? "|-- " : "")
-              << "[Resep #" << node->recipeId << "] "
-              << node->outputName << " (x" << node->outputQty << ")"
-              << " | Status: " << (node->unlocked ? "UNLOCKED" : "LOCKED");
+    cout << (depth > 0 ? "|-- " : "")
+         << "[Resep #" << node->recipeId << "] "
+         << node->outputName << " (x" << node->outputQty << ")"
+         << " | Status: " << (node->unlocked ? "UNLOCKED" : "LOCKED");
 
     if (node->parent != nullptr) {
-        std::cout << " | Butuh " << node->requiredParentQty << "x " << node->parent->outputName;
+        cout << " | Butuh " << node->requiredParentQty << "x " << node->parent->outputName;
     }
-    std::cout << "\n";
+    cout << "\n";
 
-    RecipeNode* child = node->firstChild;
+    adrRecipe child = node->firstChild;
     while (child != nullptr) {
         displayRecipeTree(child, depth + 1);
         child = child->nextSibling;
     }
 }
 
-bool canCraftRecipe(RecipeNode* target, StockNode* stockHead, std::string& reason) {
+void canCraftRecipe(adrRecipe target, adrStock stockHead, bool& valid, string& reason) {
     if (target == nullptr) {
         reason = "ID resep tidak ditemukan.";
-        return false;
+        valid = false;
+        return;
     }
     if (!target->unlocked) {
         reason = "Resep masih LOCKED. Craft resep induk terlebih dahulu.";
-        return false;
+        valid = false;
+        return;
     }
     if (target->parent == nullptr) {
         reason = "Item dasar (root) tidak dapat di-craft melalui resep turunan.";
-        return false;
+        valid = false;
+        return;
     }
 
-    StockNode* parentStock = findStockById(stockHead, target->parent->outputItemId);
+    adrStock parentStock = findStockById(stockHead, target->parent->outputItemId);
     int available = (parentStock != nullptr) ? parentStock->data.quantity : 0;
     if (available < target->requiredParentQty) {
         reason = "Bahan " + target->parent->outputName + " kurang (punya " +
-                 std::to_string(available) + ", butuh " + std::to_string(target->requiredParentQty) + ").";
-        return false;
+                 to_string(available) + ", butuh " + to_string(target->requiredParentQty) + ").";
+        valid = false;
+        return;
     }
 
     reason = "Siap di-craft.";
-    return true;
+    valid = true;
 }
 
-bool executeCraft(RecipeNode* root, int recipeId, StockNode*& stockHead) {
-    RecipeNode* target = searchRecipeById(root, recipeId);
-    std::string reason;
-    if (!canCraftRecipe(target, stockHead, reason)) {
-        std::cout << "[GAGAL CRAFT] " << reason << "\n";
-        return false;
+void executeCraft(adrRecipe root, int recipeId, adrStock& stockHead) {
+    adrRecipe target = searchRecipeById(root, recipeId);
+    bool valid = false;
+    string reason;
+    canCraftRecipe(target, stockHead, valid, reason);
+    if (!valid) {
+        cout << "[GAGAL CRAFT] " << reason << "\n";
+        return;
     }
 
-    std::string parentCategory = (target->parent->outputItemId == 101) ? "Raw" : "Material";
+    string parentCategory = (target->parent->outputItemId == 101) ? "Raw" : "Material";
     addOrUpdateStock(stockHead, target->parent->outputItemId, target->parent->outputName, parentCategory, -target->requiredParentQty);
 
-    std::string category = (target->outputName.find("Pickaxe") != std::string::npos || target->outputName.find("Sword") != std::string::npos)
-                               ? "Tool"
-                               : "Material";
+    string category = (target->outputName.find("Pickaxe") != string::npos || target->outputName.find("Sword") != string::npos)
+                          ? "Tool"
+                          : "Material";
     addOrUpdateStock(stockHead, target->outputItemId, target->outputName, category, target->outputQty);
 
-    RecipeNode* child = target->firstChild;
+    adrRecipe child = target->firstChild;
     while (child != nullptr) {
         child->unlocked = true;
         child = child->nextSibling;
     }
 
-    std::cout << "[BERHASIL CRAFT] Membuat " << target->outputQty << "x " << target->outputName << "!\n";
-    return true;
+    cout << "[BERHASIL CRAFT] Membuat " << target->outputQty << "x " << target->outputName << "!\n";
 }
 
-void freeRecipeTree(RecipeNode*& node) {
+void freeRecipeTree(adrRecipe& node) {
     if (node == nullptr) return;
 
-    RecipeNode* first = node->firstChild;
-    RecipeNode* sibling = node->nextSibling;
+    adrRecipe first = node->firstChild;
+    adrRecipe sibling = node->nextSibling;
 
     freeRecipeTree(first);
     freeRecipeTree(sibling);

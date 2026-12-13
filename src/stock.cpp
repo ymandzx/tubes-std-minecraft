@@ -2,12 +2,14 @@
 #include <iostream>
 #include <iomanip>
 
-void initStock(StockNode*& head) {
+using namespace std;
+
+void initStock(adrStock& head) {
     head = nullptr;
 }
 
-StockNode* findStockById(StockNode* head, int itemId) {
-    StockNode* curr = head;
+adrStock findStockById(adrStock head, int itemId) {
+    adrStock curr = head;
     while (curr != nullptr) {
         if (curr->data.itemId == itemId) {
             return curr;
@@ -17,8 +19,8 @@ StockNode* findStockById(StockNode* head, int itemId) {
     return nullptr;
 }
 
-void addOrUpdateStock(StockNode*& head, int itemId, const std::string& name, const std::string& category, int deltaQty) {
-    StockNode* existing = findStockById(head, itemId);
+void addOrUpdateStock(adrStock& head, int itemId, const string& name, const string& category, int deltaQty) {
+    adrStock existing = findStockById(head, itemId);
     if (existing != nullptr) {
         existing->data.quantity += deltaQty;
         if (existing->data.quantity < 0) {
@@ -27,7 +29,7 @@ void addOrUpdateStock(StockNode*& head, int itemId, const std::string& name, con
         return;
     }
 
-    StockNode* newNode = new StockNode{
+    adrStock newNode = new StockNode{
         {itemId, name, category, deltaQty < 0 ? 0 : deltaQty},
         nullptr
     };
@@ -37,64 +39,66 @@ void addOrUpdateStock(StockNode*& head, int itemId, const std::string& name, con
         return;
     }
 
-    StockNode* curr = head;
+    adrStock curr = head;
     while (curr->next != nullptr) {
         curr = curr->next;
     }
     curr->next = newNode;
 }
 
-bool deleteStockById(StockNode*& head, int itemId) {
-    if (head == nullptr) return false;
+void deleteStockById(adrStock& head, int itemId, bool& deleted) {
+    deleted = false;
+    if (head == nullptr) return;
 
     if (head->data.itemId == itemId) {
-        StockNode* temp = head;
+        adrStock temp = head;
         head = head->next;
         delete temp;
-        return true;
+        deleted = true;
+        return;
     }
 
-    StockNode* prev = head;
-    StockNode* curr = head->next;
+    adrStock prev = head;
+    adrStock curr = head->next;
     while (curr != nullptr) {
         if (curr->data.itemId == itemId) {
             prev->next = curr->next;
             delete curr;
-            return true;
+            deleted = true;
+            return;
         }
         prev = curr;
         curr = curr->next;
     }
-    return false;
 }
 
-void displayAllStock(StockNode* head) {
-    std::cout << "\n=== INVENTORY / ITEM STOCK ===\n";
+void displayAllStock(adrStock head) {
+    cout << "\n=== INVENTORY / ITEM STOCK ===\n";
     if (head == nullptr) {
-        std::cout << "Stok item masih kosong.\n";
+        cout << "Stok item masih kosong.\n";
         return;
     }
 
-    std::cout << std::left << std::setw(8) << "ID"
-              << std::setw(20) << "Nama Item"
-              << std::setw(14) << "Kategori"
-              << std::setw(10) << "Jumlah" << "\n";
-    std::cout << "----------------------------------------------------\n";
+    cout << left << setw(8) << "ID"
+         << setw(20) << "Nama Item"
+         << setw(14) << "Kategori"
+         << setw(10) << "Jumlah" << "\n";
+    cout << "----------------------------------------------------\n";
 
-    StockNode* curr = head;
+    adrStock curr = head;
     while (curr != nullptr) {
-        std::cout << std::left << std::setw(8) << curr->data.itemId
-                  << std::setw(20) << curr->data.name
-                  << std::setw(14) << curr->data.category
-                  << std::setw(10) << curr->data.quantity << "\n";
+        cout << left << setw(8) << curr->data.itemId
+             << setw(20) << curr->data.name
+             << setw(14) << curr->data.category
+             << setw(10) << curr->data.quantity << "\n";
         curr = curr->next;
     }
 }
 
-void freeStock(StockNode*& head) {
-    StockNode* curr = head;
+void freeStock(adrStock& head) {
+    adrStock curr = head;
     while (curr != nullptr) {
-        StockNode* temp = curr;
+        adrStock temp = curr;
         curr = curr->next;
         delete temp;
     }

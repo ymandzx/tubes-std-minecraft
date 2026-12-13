@@ -4,17 +4,31 @@
 #include <iostream>
 #include <limits>
 
+using namespace std;
+
 void clearInputBuffer() {
-    std::cin.clear();
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
-RecipeNode* buildInitialRecipeTree() {
-    RecipeNode* oakLog = createRecipeNode(1, 101, "Oak Log", 1, 0, true);
-    RecipeNode* planks = createRecipeNode(2, 102, "Oak Planks", 4, 1, true);
-    RecipeNode* stick = createRecipeNode(3, 103, "Stick", 4, 1, false);
-    RecipeNode* craftingTable = createRecipeNode(4, 104, "Crafting Table", 1, 2, false);
-    RecipeNode* woodenPickaxe = createRecipeNode(5, 105, "Wooden Pickaxe", 1, 2, false);
+int readValidInt(const string& prompt) {
+    int value;
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            return value;
+        }
+        cout << "Input harus berupa angka. Silakan coba lagi.\n";
+        clearInputBuffer();
+    }
+}
+
+adrRecipe buildInitialRecipeTree() {
+    adrRecipe oakLog = createRecipeNode(1, 101, "Oak Log", 1, 0, true);
+    adrRecipe planks = createRecipeNode(2, 102, "Oak Planks", 4, 1, true);
+    adrRecipe stick = createRecipeNode(3, 103, "Stick", 4, 1, false);
+    adrRecipe craftingTable = createRecipeNode(4, 104, "Crafting Table", 1, 2, false);
+    adrRecipe woodenPickaxe = createRecipeNode(5, 105, "Wooden Pickaxe", 1, 2, false);
 
     addChildRecipe(stick, woodenPickaxe);
     addChildRecipe(planks, stick);
@@ -25,13 +39,13 @@ RecipeNode* buildInitialRecipeTree() {
 }
 
 int main() {
-    StockNode* stockHead;
+    adrStock stockHead;
     initStock(stockHead);
 
     SmeltQueue furnaceQueue;
     initSmeltQueue(furnaceQueue);
 
-    RecipeNode* recipeRoot = buildInitialRecipeTree();
+    adrRecipe recipeRoot = buildInitialRecipeTree();
 
     addOrUpdateStock(stockHead, 101, "Oak Log", "Raw", 5);
     addOrUpdateStock(stockHead, 201, "Raw Iron", "Raw", 3);
@@ -39,90 +53,66 @@ int main() {
 
     int choice = -1;
     while (choice != 0) {
-        std::cout << "\n========================================\n";
-        std::cout << "                MINECRAFT   \n";
-        std::cout << "========================================\n";
-        std::cout << "1. Lihat Inventory / Stok Item\n";
-        std::cout << "2. Tambah Raw Material ke Stok\n";
-        std::cout << "3. Lihat Crafting Recipe Tree\n";
-        std::cout << "4. Craft Item (berdasarkan Recipe ID)\n";
-        std::cout << "5. Masukkan Item ke Furnace Queue\n";
-        std::cout << "6. Majukan Waktu Furnace (Advance Ticks)\n";
-        std::cout << "7. Ambil Hasil Smelt yang Selesai\n";
-        std::cout << "0. Keluar\n";
-        std::cout << "Pilihan: ";
+        cout << "\n========================================\n";
+        cout << "                MINECRAFT   \n";
+        cout << "========================================\n";
+        cout << "1. Lihat Inventory / Stok Item\n";
+        cout << "2. Tambah Raw Material ke Stok\n";
+        cout << "3. Lihat Crafting Recipe Tree\n";
+        cout << "4. Craft Item (berdasarkan Recipe ID)\n";
+        cout << "5. Masukkan Item ke Furnace Queue\n";
+        cout << "6. Majukan Waktu Furnace (Advance Ticks)\n";
+        cout << "7. Ambil Hasil Smelt yang Selesai\n";
+        cout << "0. Keluar\n";
 
-        if (!(std::cin >> choice)) {
-            std::cout << "Input harus berupa angka.\n";
-            clearInputBuffer();
-            continue;
-        }
+        choice = readValidInt("Pilihan: ");
 
         switch (choice) {
             case 1:
                 displayAllStock(stockHead);
                 break;
             case 2: {
-                int itemChoice, qty;
-                std::cout << "Pilih item raw:\n";
-                std::cout << "1. Oak Log (ID 101)\n";
-                std::cout << "2. Raw Iron (ID 201)\n";
-                std::cout << "3. Raw Porkchop (ID 202)\n";
-                std::cout << "Pilihan item & jumlah (pisahkan spasi/enter): ";
-                if (!(std::cin >> itemChoice) || !(std::cin >> qty) || qty <= 0) {
-                    std::cout << "Input tidak valid.\n";
-                    clearInputBuffer();
+                cout << "Pilih item raw:\n";
+                cout << "1. Oak Log (ID 101)\n";
+                cout << "2. Raw Iron (ID 201)\n";
+                cout << "3. Raw Porkchop (ID 202)\n";
+                int itemChoice = readValidInt("Pilihan item: ");
+                int qty = readValidInt("Jumlah: ");
+                if (qty <= 0) {
+                    cout << "Jumlah harus lebih dari 0.\n";
                     break;
                 }
                 if (itemChoice == 1) addOrUpdateStock(stockHead, 101, "Oak Log", "Raw", qty);
                 else if (itemChoice == 2) addOrUpdateStock(stockHead, 201, "Raw Iron", "Raw", qty);
                 else if (itemChoice == 3) addOrUpdateStock(stockHead, 202, "Raw Porkchop", "Raw", qty);
-                else std::cout << "Pilihan item tidak dikenal.\n";
+                else cout << "Pilihan item tidak dikenal.\n";
                 break;
             }
             case 3:
-                std::cout << "\n=== CRAFTING RECIPE TREE (N-ARY) ===\n";
+                cout << "\n=== CRAFTING RECIPE TREE (N-ARY) ===\n";
                 displayRecipeTree(recipeRoot);
                 break;
             case 4: {
-                int recipeId;
-                std::cout << "Masukkan Recipe ID yang ingin di-craft: ";
-                if (!(std::cin >> recipeId)) {
-                    std::cout << "ID harus berupa angka.\n";
-                    clearInputBuffer();
-                    break;
-                }
+                int recipeId = readValidInt("Masukkan Recipe ID yang ingin di-craft: ");
                 executeCraft(recipeRoot, recipeId, stockHead);
                 break;
             }
             case 5: {
-                int smeltChoice;
-                std::cout << "Pilih item untuk dibakar:\n";
-                std::cout << "1. Raw Iron -> Iron Ingot (4 ticks)\n";
-                std::cout << "2. Raw Porkchop -> Cooked Porkchop (3 ticks)\n";
-                std::cout << "Pilihan: ";
-                if (!(std::cin >> smeltChoice)) {
-                    std::cout << "Input tidak valid.\n";
-                    clearInputBuffer();
-                    break;
-                }
+                cout << "Pilih item untuk dibakar:\n";
+                cout << "1. Raw Iron -> Iron Ingot (4 ticks)\n";
+                cout << "2. Raw Porkchop -> Cooked Porkchop (3 ticks)\n";
+                int smeltChoice = readValidInt("Pilihan: ");
                 if (smeltChoice == 1) {
                     enqueueSmeltJob(furnaceQueue, stockHead, 201, "Raw Iron", 301, "Iron Ingot", 4);
                 } else if (smeltChoice == 2) {
                     enqueueSmeltJob(furnaceQueue, stockHead, 202, "Raw Porkchop", 302, "Cooked Porkchop", 3);
                 } else {
-                    std::cout << "Pilihan tidak dikenal.\n";
+                    cout << "Pilihan tidak dikenal.\n";
                 }
                 break;
             }
             case 6: {
-                int ticks;
-                std::cout << "Masukkan jumlah tick yang ingin dilewati: ";
-                if (!(std::cin >> ticks)) {
-                    std::cout << "Tick harus berupa angka.\n";
-                    clearInputBuffer();
-                    break;
-                }
+                int ticks = readValidInt("Masukkan jumlah tick yang ingin dilewati: ");
                 advanceSmeltingTicks(furnaceQueue, ticks);
                 break;
             }
@@ -130,10 +120,10 @@ int main() {
                 collectFinishedSmelt(furnaceQueue, stockHead);
                 break;
             case 0:
-                std::cout << "Keluar dari simulasi. Membersihkan memori...\n";
+                cout << "Keluar dari simulasi. Membersihkan memori...\n";
                 break;
             default:
-                std::cout << "Menu tidak tersedia.\n";
+                cout << "Menu tidak tersedia.\n";
                 break;
         }
     }

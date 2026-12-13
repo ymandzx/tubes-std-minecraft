@@ -4,15 +4,17 @@
 #include "types.h"
 #include <string>
 
-RecipeNode* createRecipeNode(int recipeId, int outputItemId, const std::string& outputName, int outputQty, int requiredParentQty, bool unlocked);
-void addChildRecipe(RecipeNode* parent, RecipeNode* child);
-RecipeNode* searchRecipeById(RecipeNode* root, int recipeId);
-void displayRecipeTree(RecipeNode* node, int depth = 0);
+using namespace std;
+
+adrRecipe createRecipeNode(int recipeId, int outputItemId, const string& outputName, int outputQty, int requiredParentQty, bool unlocked);
+void addChildRecipe(adrRecipe parent, adrRecipe child);
+adrRecipe searchRecipeById(adrRecipe root, int recipeId);
+void displayRecipeTree(adrRecipe node, int depth = 0);
 
 // 2 Subprogram tambahan di luar operasi primitif untuk mekanik Crafting Tree
-bool canCraftRecipe(RecipeNode* target, StockNode* stockHead, std::string& reason);
-bool executeCraft(RecipeNode* root, int recipeId, StockNode*& stockHead);
+void canCraftRecipe(adrRecipe target, adrStock stockHead, bool& valid, string& reason);
+void executeCraft(adrRecipe root, int recipeId, adrStock& stockHead);
 
-void freeRecipeTree(RecipeNode*& node);
+void freeRecipeTree(adrRecipe& node);
 
 #endif
